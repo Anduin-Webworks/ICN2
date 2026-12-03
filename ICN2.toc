@@ -12,6 +12,7 @@
 ICN2_Data.lua
 ICN2_Localization.lua
 ICN2_State.lua
+ICN2_FlavorSpells.lua
 ICN2_FoodDrink.lua
 ICN2_Emotes.lua
 ICN2_Alerts.lua

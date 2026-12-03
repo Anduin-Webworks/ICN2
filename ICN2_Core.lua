@@ -789,8 +789,8 @@ frame:SetScript("OnUpdate", function(self, dt)
             ICN2:FoodDrinkTick()
         end
         ICN2:RestStanceTick()
-        ICN2:SpellRecoveryTick()
         tick()
+        ICN2:SpellRecoveryTick()
     end
 end)
 
@@ -798,67 +798,9 @@ end)
 -- stub for future use; called each tick after UpdateState, currently does nothing
 function ICN2:RestStanceTick() end
 
--- ══ SECTION 7 — Racial / Class ability recovery ════════════════════════════════
+-- ══ SECTION 7 — Flavor spell integration ══════════════════════════════════════
 
-ICN2._activeSpellRecoveries = {}
-
-local ABILITY_RECOVERY = {
-    [20577]   = { duration = 10, hunger = 75 },                             -- Cannibalize
-    [108968]  = { duration = 10, thirst = 40 },                             -- Symbiosis (water)
-    [204065]  = { duration = 10, hunger = 10, fatigue = 10 },               -- Spirit Mend
-    [58984]   = { duration = 10, fatigue = 15 },                            -- Shadowmeld
-    [1231411] = { duration = 10, hunger = 15, thirst = 15, fatigue = 15 },  -- Recuperate
-}
-
-function ICN2:HandleAbilityRecovery(spellID)
-    local spellData = ABILITY_RECOVERY[spellID]
-    if spellData then
-        ICN2._activeSpellRecoveries[spellID] = {
-            ticksLeft   = spellData.duration,
-            hungerTick  = (spellData.hunger or 0) / spellData.duration,
-            thirstTick  = (spellData.thirst or 0) / spellData.duration,
-            fatigueTick = (spellData.fatigue or 0) / spellData.duration,
-        }
-    end
-end
-
-function ICN2:CastRecoverySpell(spellID, spellName)
-    if not spellID and not spellName then return false end
-
-    if C_Spell and C_Spell.CastSpell and spellID then
-        local ok, result = pcall(C_Spell.CastSpell, spellID)
-        if ok and result ~= false then return true end
-    end
-
-    if CastSpellByID and spellID then
-        local ok, result = pcall(CastSpellByID, spellID)
-        if ok and result ~= false then return true end
-    end
-
-    if spellName and CastSpellByName then
-        local ok, result = pcall(CastSpellByName, spellName)
-        if ok and result ~= false then return true end
-    end
-
-    return false
-end
-
-function ICN2:_ApplySpellRecovery(rates)
-    for _, data in pairs(ICN2._activeSpellRecoveries) do
-        rates.hunger  = rates.hunger + data.hungerTick
-        rates.thirst  = rates.thirst + data.thirstTick
-        rates.fatigue = rates.fatigue + data.fatigueTick
-    end
-end
-
-function ICN2:SpellRecoveryTick()
-    for spellID, data in pairs(ICN2._activeSpellRecoveries) do
-        data.ticksLeft = data.ticksLeft - 1
-        if data.ticksLeft <= 0 then
-            ICN2._activeSpellRecoveries[spellID] = nil
-        end
-    end
-end
+-- Flavor spell registration and runtime live in ICN2_FlavorSpells.lua.
 
 -- ══ SECTION 8 — /icn2 details ══════════════════════════════════════════════════
 -- generates a list of active situation labels with their corresponding modifiers for display in the /icn2 details output

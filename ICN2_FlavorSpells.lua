@@ -68,6 +68,36 @@ ICN2.FLAVOR_SPELLS = {
         combat = false,
         stacking = "refresh",
     },
+    [185311] = {
+        name = "Crimson Vial",
+        source = "class",
+        classes = { "ROGUE" },
+        target = "self",
+        duration = 4,
+        effects = { thirst = 8 },
+        combat = false,
+        stacking = "refresh",
+    },
+    [428439] = {
+        name = "Healing Elixir",
+        source = "class",
+        classes = { "MONK" },
+        target = "self",
+        duration = 0,
+        effects = { thirst = 8 },
+        combat = false,
+        stacking = "refresh",
+    },
+    [441741] = {
+        name = "Dark Pact",
+        source = "class",
+        classes = { "WARLOCK" },
+        target = "self",
+        duration = 0,
+        effects = { fatigue = -6 },
+        combat = false,
+        stacking = "refresh",
+    },
 }
 
 -- The legacy field name is retained for debug output and compatibility with
@@ -84,10 +114,30 @@ local function cancelExisting(spellID)
     end
 end
 
+local function hasEligibility(list, value)
+    if not list then return true end
+    for _, candidate in ipairs(list) do
+        if candidate == value then return true end
+    end
+    return false
+end
+
+local function isEligible(spellData)
+    if spellData.races then
+        local race = select(2, UnitRace("player"))
+        if not hasEligibility(spellData.races, race) then return false end
+    end
+    if spellData.classes then
+        local _, class = UnitClass("player")
+        if not hasEligibility(spellData.classes, class) then return false end
+    end
+    return true
+end
+
 function ICN2:HandleAbilityRecovery(spellID)
     spellID = tonumber(spellID)
     local spellData = spellID and self.FLAVOR_SPELLS[spellID]
-    if not spellData or not ICN2DB then return false end
+    if not spellData or not ICN2DB or not isEligible(spellData) then return false end
 
     -- This is an observed-spell system, not an automatic casting system.
     -- Flavor effects are opt-in for combat on a per-entry basis.

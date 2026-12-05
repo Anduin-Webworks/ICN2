@@ -58,6 +58,12 @@ Open `/icn2` and select the **Restore** tab. The existing Eat, Drink, Rest, and 
 
 For gradual recovery, select one or more needs, choose **Percent** or **Points**, set the amount, choose a duration from 1 to 60 minutes, then select **Begin recovery**. A percentage is measured against each selected need's maximum. For example, selecting Hunger and Thirst with **90%** and **5 minutes** adds up to 90% of each need's maximum over five minutes. Values are capped at each need's maximum, and regular decay and recovery continue during the timed action. A new timed action replaces the current one; **Cancel recovery** stops it early.
 
+## Flavor spells
+
+ICN2 recognizes a deliberately curated set of race and class abilities whose flavor suggests restoring or draining a character need. Effects can be immediate or unfold over the spell's duration; selected self-cost abilities can also drain Fatigue.
+
+Flavor spell effects are enabled by default and are suppressed during combat unless both the spell entry and the **Allow approved flavor effects during combat** option permit them. The feature never automatically casts spells. Use `/icn2 details` to see active flavor effects and their remaining time.
+
 ## HUD and appearance
 
 The General tab lets you:

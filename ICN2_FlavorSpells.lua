@@ -95,7 +95,7 @@ ICN2.FLAVOR_SPELLS = {
         target = "self",
         duration = 0,
         effects = { fatigue = -6 },
-        combat = false,
+        combat = true,
         stacking = "refresh",
     },
 }
@@ -105,6 +105,16 @@ ICN2.FLAVOR_SPELLS = {
 ICN2._activeSpellRecoveries = {}
 local activeRecoveries = ICN2._activeSpellRecoveries
 local nextRecoveryID = 0
+
+local function isEnabled()
+    return not ICN2DB or not ICN2DB.settings
+        or ICN2DB.settings.flavorSpellsEnabled ~= false
+end
+
+local function combatEffectsAllowed()
+    return ICN2DB and ICN2DB.settings
+        and ICN2DB.settings.flavorSpellsInCombat == true
+end
 
 local function cancelExisting(spellID)
     for recoveryID, recovery in pairs(activeRecoveries) do
@@ -137,11 +147,11 @@ end
 function ICN2:HandleAbilityRecovery(spellID)
     spellID = tonumber(spellID)
     local spellData = spellID and self.FLAVOR_SPELLS[spellID]
-    if not spellData or not ICN2DB or not isEligible(spellData) then return false end
+    if not isEnabled() or not spellData or not ICN2DB or not isEligible(spellData) then return false end
 
     -- This is an observed-spell system, not an automatic casting system.
     -- Flavor effects are opt-in for combat on a per-entry basis.
-    if spellData.combat ~= true and isInCombat() then
+    if isInCombat() and (not combatEffectsAllowed() or spellData.combat ~= true) then
         return false
     end
 
@@ -208,11 +218,19 @@ function ICN2:CastRecoverySpell(spellID, spellName)
 end
 
 function ICN2:_ApplySpellRecovery(rates)
+    if not isEnabled() then
+        self:ClearFlavorSpellRecoveries()
+        return
+    end
+
     local now = GetTime()
     for _, recovery in pairs(activeRecoveries) do
         -- Include the boundary tick; SpellRecoveryTick() removes expired
         -- instances after the normal rate pipeline has applied this tick.
-        if now <= recovery.expiresAt then
+        local spellData = self.FLAVOR_SPELLS[recovery.spellID]
+        local combatAllowed = not isInCombat()
+            or (combatEffectsAllowed() and spellData and spellData.combat == true)
+        if now <= recovery.expiresAt and combatAllowed then
             rates.hunger  = rates.hunger + (recovery.hungerTick or 0)
             rates.thirst  = rates.thirst + (recovery.thirstTick or 0)
             rates.fatigue = rates.fatigue + (recovery.fatigueTick or 0)
@@ -221,10 +239,50 @@ function ICN2:_ApplySpellRecovery(rates)
 end
 
 function ICN2:SpellRecoveryTick(now)
+    if not isEnabled() then
+        self:ClearFlavorSpellRecoveries()
+        return
+    end
+
     now = now or GetTime()
     for recoveryID, recovery in pairs(activeRecoveries) do
         if now >= recovery.expiresAt then
             activeRecoveries[recoveryID] = nil
         end
     end
+end
+
+function ICN2:ClearFlavorSpellRecoveries()
+    for recoveryID in pairs(activeRecoveries) do
+        activeRecoveries[recoveryID] = nil
+    end
+end
+
+function ICN2:GetActiveFlavorSpellRecoveries()
+    local active = {}
+    if not isEnabled() then return active end
+
+    local now = GetTime()
+    for _, recovery in pairs(activeRecoveries) do
+        local spellData = self.FLAVOR_SPELLS[recovery.spellID]
+        local suppressed = isInCombat()
+            and (not combatEffectsAllowed() or not spellData or spellData.combat ~= true)
+        local effects = {}
+        for _, need in ipairs(NEEDS) do
+            local perSecond = recovery[need .. "Tick"] or 0
+            if perSecond ~= 0 then
+                effects[need] = perSecond
+            end
+        end
+        table.insert(active, {
+            spellID = recovery.spellID,
+            name = recovery.spellName or (self.FLAVOR_SPELLS[recovery.spellID] or {}).name or tostring(recovery.spellID),
+            remaining = math.max(0, recovery.expiresAt - now),
+            effects = effects,
+            suppressed = suppressed,
+        })
+    end
+
+    table.sort(active, function(a, b) return a.name < b.name end)
+    return active
 end

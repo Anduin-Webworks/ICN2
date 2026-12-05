@@ -286,7 +286,19 @@ function ICN2:BuildOptions()
     makeCheckbox(immersion, L["OPT_FREEZE_OFFLINE"], 18, -52, function() return ICN2DB.settings.freezeOfflineNeeds end, function(v) ICN2DB.settings.freezeOfflineNeeds = v end)
     makeLabel(immersion, L["OPT_FOOD_AUTO"], 52, -82, "GameFontHighlightSmall", COLORS.muted, 480)
 
-    local alerts = makeCard(panelGeneral, L["OPT_SEC_ALERTS"], -470, 350)
+    local flavor = makeCard(panelGeneral, L["OPT_SEC_FLAVOR_SPELLS"], -470, 130)
+    makeCheckbox(flavor, L["OPT_FLAVOR_SPELLS_ENABLED"], 18, -52,
+        function() return ICN2DB.settings.flavorSpellsEnabled ~= false end,
+        function(v)
+            ICN2DB.settings.flavorSpellsEnabled = v
+            if not v and ICN2.ClearFlavorSpellRecoveries then ICN2:ClearFlavorSpellRecoveries() end
+        end, 235)
+    makeCheckbox(flavor, L["OPT_FLAVOR_SPELLS_COMBAT"], 275, -52,
+        function() return ICN2DB.settings.flavorSpellsInCombat == true end,
+        function(v) ICN2DB.settings.flavorSpellsInCombat = v end, 235)
+    makeLabel(flavor, L["DESC_FLAVOR_SPELLS"], 18, -92, "GameFontHighlightSmall", COLORS.muted, 480)
+
+    local alerts = makeCard(panelGeneral, L["OPT_SEC_ALERTS"], -612, 350)
     makeCheckbox(alerts, L["OPT_ALERTS_ENABLED"], 18, -54, function() return ICN2DB.settings.alertsEnabled end, function(v) ICN2DB.settings.alertsEnabled = v; ICN2:UpdateAlerts() end, 220)
     makeCheckbox(alerts, L["OPT_ALERT_SOUND_ENABLED"], 18, -90, function() return ICN2DB.settings.alertSoundEnabled end, function(v) ICN2DB.settings.alertSoundEnabled = v end, 220)
     makeCheckbox(alerts, L["OPT_ALERT_DURING_COMBAT"], 18, -126, function() return ICN2DB.settings.alertDuringCombat end, function(v) ICN2DB.settings.alertDuringCombat = v end, 220)
@@ -302,7 +314,7 @@ function ICN2:BuildOptions()
     makeActionButton(alerts, L["BTN_TEST_SOUND"], 277, -270, 108, function() ICN2:TestAlertSound() end)
     makeLabel(alerts, L["DESC_ALERTS"], 18, -314, "GameFontDisableSmall", COLORS.muted, 480)
 
-    local emotes = makeCard(panelGeneral, L["OPT_SEC_EMOTES"], -840, 164)
+    local emotes = makeCard(panelGeneral, L["OPT_SEC_EMOTES"], -982, 164)
     makeCheckbox(emotes, L["OPT_EMOTES_ENABLED"], 18, -52, function() return ICN2DB.settings.emotesEnabled end, function(v) ICN2DB.settings.emotesEnabled = v end)
     makeCheckbox(emotes, L["OPT_AMBIENT_EMOTES"], 275, -52, function() return ICN2DB.settings.ambientEmotesEnabled ~= false end, function(v) ICN2DB.settings.ambientEmotesEnabled = v end)
     makeSlider(emotes, L["OPT_EMOTE_CHANCE"], 18, -94, 210, 0, 1, 0.05, function() return ICN2DB.settings.emoteChance end, function(v) ICN2DB.settings.emoteChance = v end, 2)

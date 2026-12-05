@@ -10,7 +10,7 @@ local L = setmetatable({}, { __index = function(_, k)
 end })
 
 -- Saved-variable schema version for migrations.
-local CURRENT_VERSION = 324
+local CURRENT_VERSION = 325
 
 function ICN2:RunMigrations()
     if not ICN2DB.settings then
@@ -71,6 +71,11 @@ function ICN2:RunMigrations()
         ICN2DB.version = CURRENT_VERSION
         print("|cFFFF6600ICN2|r: Housing detection and decay rules updated in v3.2.4.")
     end
+
+    if not ICN2DB.version or ICN2DB.version < 325 then
+        ICN2DB.version = CURRENT_VERSION
+        print("|cFFFF6600ICN2|r: Flavor spell controls added in v3.2.5.")
+    end
 end
 
 -- ── Default SavedVariables structure ──────────────────────────────────────────
@@ -125,6 +130,10 @@ ICN2.DEFAULTS = {
         ambientEmotesEnabled = true,
         emoteChance      = 0.3,  -- probability per threshold crossing (0-1)
         emoteMinInterval = 120,  -- minimum seconds between emotes
+
+        -- Flavor spells
+        flavorSpellsEnabled = true,
+        flavorSpellsInCombat = false,
 
         -- Critical visual and sound cues
         alertsEnabled       = true,

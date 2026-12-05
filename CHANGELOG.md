@@ -13,6 +13,14 @@
 
 ## Unreleased
 
+### Flavor spells
+
+- Added a curated, data-driven flavor spell roster for selected race and class abilities.
+- Added immediate and duration-based need effects, including selective negative effects such as the Dark Pact Fatigue drain.
+- Added Flavor spells settings to enable or disable the feature and allow explicitly approved effects during combat.
+- Added active flavor spell names, remaining time, and need-rate effects to `/icn2 details`.
+- Disabling the feature clears active flavor spell effects instead of allowing them to resume later.
+
 ### Fatigue recovery pipeline
 
 - Reworked Fatigue recovery into an additive environmental pipeline for resting, sitting, campfires, housing, and neighborhoods.

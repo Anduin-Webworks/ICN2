@@ -909,6 +909,17 @@ function ICN2:PrintDetails() -- prints a player-friendly status summary; raw mul
         end
     end
 
+    local function formatFlavorEffects(effects)
+        local parts = {}
+        for _, need in ipairs({ "hunger", "thirst", "fatigue" }) do
+            local rate = effects[need]
+            if rate then
+                table.insert(parts, string.format("%s %+.2f/min", L[string.upper(need)], rate * 60))
+            end
+        end
+        return table.concat(parts, ", ")
+    end
+
     print(P .. " " .. string.format(L["DETAILS_PLAYER_HEADER"], situation))
     print(P .. " " .. string.format(L["DETAILS_PRESET"], s.preset))
     print(sep)
@@ -945,6 +956,23 @@ function ICN2:PrintDetails() -- prints a player-friendly status summary; raw mul
     if wfExpiry > 0 and GetTime() < wfExpiry then
         local remaining = math.ceil(wfExpiry - GetTime())
         print(string.format(P .. " " .. L["DETAILS_WELLFED"], remaining))
+    end
+
+    if s.flavorSpellsEnabled == false then
+        print(P .. " " .. L["DETAILS_FLAVOR_SPELLS_DISABLED"])
+    else
+        local activeFlavorSpells = ICN2.GetActiveFlavorSpellRecoveries
+            and ICN2:GetActiveFlavorSpellRecoveries() or {}
+        if #activeFlavorSpells == 0 then
+            print(P .. " " .. L["DETAILS_FLAVOR_SPELLS_NONE"])
+        else
+            print(P .. " " .. L["DETAILS_FLAVOR_SPELLS"])
+            for _, spell in ipairs(activeFlavorSpells) do
+                local detailKey = spell.suppressed and "DETAILS_FLAVOR_SPELL_SUPPRESSED" or "DETAILS_FLAVOR_SPELL_ACTIVE"
+                print(P .. " " .. string.format(L[detailKey],
+                    spell.name, math.ceil(spell.remaining), formatFlavorEffects(spell.effects)))
+            end
+        end
     end
 end
 
